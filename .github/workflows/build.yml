@@ -34,7 +34,7 @@ jobs:
     - name: Pack
       run: dotnet pack --configuration Release src/Elmah.Io.AspNetCore.Serilog/Elmah.Io.AspNetCore.Serilog.csproj /p:Version=6.0.${{ github.run_number }}-pre
     - name: Install dotnet-validate
-      run: dotnet tool install --global dotnet-validate --version 0.0.1-preview.304
+      run: dotnet tool install --global dotnet-validate --version 0.0.1-preview.537
     - name: Validate
       run: dotnet-validate package local src/Elmah.Io.AspNetCore.Serilog/bin/Release/Elmah.Io.AspNetCore.Serilog.6.0.${{ github.run_number }}-pre.nupkg
     - name: Push to nuget.org
