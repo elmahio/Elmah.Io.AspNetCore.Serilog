@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
-    <PackageReference Include="Serilog.Sinks.ElmahIo" Version="6.0.55-pre" />
+    <PackageReference Include="Serilog.Sinks.ElmahIo" Version="6.0.61-pre" />
   </ItemGroup>
 
   <ItemGroup>
