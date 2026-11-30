@@ -48,9 +48,9 @@ namespace Elmah.Io.AspNetCore.Serilog
                     return context.Request?.Form?.Keys.ToDictionary(k => k, k => context.Request.Form[k].ToString());
                 }
             }
-            catch (Exception ex) when (ex is InvalidOperationException || ex is System.IO.InvalidDataException)
+            catch (Exception ex) when (ex is InvalidOperationException || ex is System.IO.InvalidDataException || ex is System.IO.IOException)
             {
-                // Request not a form POST or similar
+                // Request not a form POST or similar, or the client stopped sending the body (IOException, incl. BadHttpRequestException)
             }
 
             return [];

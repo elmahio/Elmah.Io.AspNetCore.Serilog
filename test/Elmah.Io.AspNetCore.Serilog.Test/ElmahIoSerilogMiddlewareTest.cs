@@ -82,5 +82,49 @@ namespace Elmah.Io.AspNetCore.Serilog.Test
             Assert.That(logEvent.Properties.ContainsKey("form"));
             Assert.That(logEvent.Properties.ContainsKey("querystring"));
         }
+
+        [Test]
+        public async Task MiddlewareDoesNotFailRequestWhenMultipartBodyEndsUnexpectedly()
+        {
+            // Arrange
+            Log.Logger = new LoggerConfiguration()
+                .Enrich.FromLogContext()
+                .WriteTo.TestCorrelator()
+                .CreateLogger();
+            var nextCalled = false;
+            var requestDelegate = new RequestDelegate((innerContext) =>
+            {
+                nextCalled = true;
+                Log.Information("Test event");
+                return Task.CompletedTask;
+            });
+            var middleware = new ElmahIoSerilogMiddleware(requestDelegate);
+            var httpContext = new DefaultHttpContext();
+            httpContext.Request.Path = new PathString("/test");
+            httpContext.Request.Method = "POST";
+            httpContext.Request.ContentType = "multipart/form-data; boundary=----TestBoundary";
+
+            // The client stopped sending before the closing boundary
+            var multipartContent = new StringBuilder();
+            multipartContent.AppendLine("------TestBoundary");
+            multipartContent.AppendLine("Content-Disposition: form-data; name=\"myField\"");
+            multipartContent.AppendLine();
+            multipartContent.Append("my val");
+            httpContext.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(multipartContent.ToString()));
+
+            // Act
+            IEnumerable<LogEvent> logEvents = null;
+            using (TestCorrelator.CreateContext())
+            {
+                await middleware.Invoke(httpContext);
+
+                logEvents = TestCorrelator.GetLogEventsFromCurrentContext();
+            }
+
+            // Assert
+            Assert.That(nextCalled, Is.True);
+            Assert.That(logEvents.Count(), Is.EqualTo(1));
+            Assert.That(((DictionaryValue)logEvents.First().Properties["form"]).Elements, Is.Empty);
+        }
     }
 }
