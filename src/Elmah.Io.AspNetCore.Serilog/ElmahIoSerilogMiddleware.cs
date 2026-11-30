@@ -48,9 +48,12 @@ namespace Elmah.Io.AspNetCore.Serilog
                     return context.Request?.Form?.Keys.ToDictionary(k => k, k => context.Request.Form[k].ToString());
                 }
             }
-            catch (Exception ex) when (ex is InvalidOperationException || ex is System.IO.InvalidDataException || ex is System.IO.IOException)
+            catch (Exception)
             {
-                // Request not a form POST or similar, or the client stopped sending the body (IOException, incl. BadHttpRequestException)
+                // All sorts of exceptions can happen while trying to read from Request.Form. Like:
+                // - InvalidOperationException: Request not a form POST or similar
+                // - InvalidDataException: Form body without a content-type or similar
+                // - System.IO.IOException: Unexpected end of stream because the client disconnected or the stream has already been read elsewhere.
             }
 
             return [];
